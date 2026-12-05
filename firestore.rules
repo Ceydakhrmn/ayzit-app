@@ -1,7 +1,7 @@
 rules_version = '2';
 
 // ============================================================
-// Lunora Firestore security rules
+// Ayzit Firestore security rules
 // ============================================================
 service cloud.firestore {
   match /databases/{database}/documents {
