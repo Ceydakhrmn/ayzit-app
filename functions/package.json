@@ -1,6 +1,6 @@
 {
-  "name": "lunora-functions",
-  "description": "Cloud Functions for Lunora",
+  "name": "ayzit-functions",
+  "description": "Cloud Functions for Ayzit",
   "scripts": {
     "lint": "eslint --ext .js,.ts src",
     "build": "tsc",
