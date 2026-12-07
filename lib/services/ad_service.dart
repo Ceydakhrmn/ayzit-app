@@ -1,0 +1,89 @@
+// =============================================
+// services/ad_service.dart
+// AdMob setup: consent (UMP) first, then the Mobile Ads SDK.
+//
+// Runs after the main screen is visible, never before runApp: a slow
+// consent request must not keep users on a blank screen. Every step is
+// best-effort; if anything fails the app simply shows no ads.
+//
+// Health data is never passed to the ad SDK (no keywords, no content URLs).
+// =============================================
+
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
+
+class AdService {
+  AdService._();
+  static final AdService instance = AdService._();
+
+  /// Becomes true once ads may be requested (consent gathered + SDK ready).
+  final ValueNotifier<bool> ready = ValueNotifier<bool>(false);
+
+  Future<void>? _initFuture;
+
+  static bool get _supported =>
+      !kIsWeb && (Platform.isAndroid || Platform.isIOS);
+
+  /// Safe to call many times; the work runs once.
+  Future<void> init() => _initFuture ??= _init();
+
+  Future<void> _init() async {
+    if (!_supported) return;
+    try {
+      await _gatherConsent();
+      if (!await ConsentInformation.instance.canRequestAds()) return;
+      await MobileAds.instance.initialize();
+      ready.value = true;
+    } catch (e) {
+      debugPrint('AdService.init failed: $e');
+    }
+  }
+
+  /// Asks for consent where the law requires it (e.g. EEA/UK). Completes
+  /// even on errors or if the form never answers.
+  Future<void> _gatherConsent() {
+    final done = Completer<void>();
+    void finish([Object? error]) {
+      if (error != null) debugPrint('AdService consent: $error');
+      if (!done.isCompleted) done.complete();
+    }
+
+    ConsentInformation.instance.requestConsentInfoUpdate(
+      ConsentRequestParameters(),
+      () => ConsentForm.loadAndShowConsentFormIfRequired(
+        (formError) => finish(formError?.message),
+      ),
+      (error) => finish(error.message),
+    );
+    return done.future.timeout(const Duration(seconds: 20), onTimeout: () {});
+  }
+
+  /// Whether Settings must offer a way to change the ad consent choice.
+  Future<bool> privacyOptionsRequired() async {
+    if (!_supported) return false;
+    try {
+      return await ConsentInformation.instance
+              .getPrivacyOptionsRequirementStatus() ==
+          PrivacyOptionsRequirementStatus.required;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Opens the consent form again so the user can change their choice.
+  Future<void> showPrivacyOptions() async {
+    if (!_supported) return;
+    try {
+      await ConsentForm.showPrivacyOptionsForm((error) {
+        if (error != null) {
+          debugPrint('AdService privacy form: ${error.message}');
+        }
+      });
+    } catch (e) {
+      debugPrint('AdService.showPrivacyOptions failed: $e');
+    }
+  }
+}

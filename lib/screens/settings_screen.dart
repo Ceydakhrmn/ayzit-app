@@ -21,6 +21,7 @@ import '../models/notification_prefs.dart';
 import '../providers/auth_provider.dart';
 import '../providers/cycle_provider.dart';
 import '../providers/language_provider.dart';
+import '../services/ad_service.dart';
 import 'privacy_policy_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -730,6 +731,28 @@ class _LegalSection extends StatelessWidget {
             MaterialPageRoute(
                 builder: (_) => const PrivacyPolicyScreen(showTerms: true)),
           ),
+        ),
+        // Shown only where the law requires a way to change ad consent.
+        FutureBuilder<bool>(
+          future: AdService.instance.privacyOptionsRequired(),
+          builder: (context, snapshot) {
+            if (snapshot.data != true) return const SizedBox.shrink();
+            return Column(
+              children: [
+                const Divider(indent: 16, endIndent: 16, height: 1),
+                ListTile(
+                  leading: const Icon(Icons.ads_click_outlined, size: 22),
+                  title: Text(
+                    isEn ? 'Ad Privacy Choices' : 'Reklam Gizlilik Tercihleri',
+                    style: const TextStyle(
+                        fontSize: 14, fontWeight: FontWeight.w600),
+                  ),
+                  trailing: const Icon(Icons.chevron_right, size: 20),
+                  onTap: AdService.instance.showPrivacyOptions,
+                ),
+              ],
+            );
+          },
         ),
       ],
     );

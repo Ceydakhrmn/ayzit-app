@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/cycle_provider.dart';
 import '../widgets/exercise_card.dart';
+import '../widgets/ad_banner.dart';
 
 class ExerciseScreen extends StatefulWidget {
   const ExerciseScreen({super.key});
@@ -114,6 +115,7 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
               itemBuilder: (context, index) => ExerciseCard(data: exercises[index]),
             ),
           ),
+          const Center(child: AdBanner()),
         ],
       ),
     );

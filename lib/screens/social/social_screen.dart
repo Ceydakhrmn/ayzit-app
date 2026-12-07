@@ -19,6 +19,7 @@ import '../../models/post_report.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/activity_service.dart';
 import '../../services/post_service.dart';
+import '../../widgets/ad_banner.dart';
 import 'activity_screen.dart';
 import 'create_post_sheet.dart';
 import 'post_detail_screen.dart';
@@ -34,7 +35,10 @@ class SocialScreen extends StatelessWidget {
     return DefaultTabController(
       length: 2,
       child: SafeArea(
-        child: Stack(
+        child: Column(
+          children: [
+            Expanded(
+              child: Stack(
           children: [
             Column(
               children: [
@@ -84,6 +88,10 @@ class SocialScreen extends StatelessWidget {
                 child: const Icon(Icons.add, color: Colors.white),
               ),
             ),
+          ],
+              ),
+            ),
+            const AdBanner(),
           ],
         ),
       ),

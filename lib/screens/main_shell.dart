@@ -19,6 +19,7 @@ import '../models/reminder_plan.dart';
 import '../providers/auth_provider.dart';
 import '../providers/cycle_provider.dart';
 import '../services/activity_service.dart';
+import '../services/ad_service.dart';
 import '../services/app_update_service.dart';
 import '../services/reminder_notification_service.dart';
 import 'exercise_screen.dart';
@@ -45,7 +46,11 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     super.initState();
     _pageController = PageController();
     WidgetsBinding.instance.addObserver(this);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _checkForUpdate());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkForUpdate();
+      // Ads (and their consent form) start only once the main screen is up.
+      AdService.instance.init();
+    });
   }
 
   /// Uygulama arka plandan dönünce de güncelleme kontrol edilir; aksi halde

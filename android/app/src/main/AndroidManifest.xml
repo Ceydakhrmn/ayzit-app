@@ -37,6 +37,12 @@
             android:name="flutterEmbedding"
             android:value="2" />
 
+        <!-- AdMob app ID. This is Google's TEST app ID; replace it with the
+             real one from the AdMob console together with lib/core/ads/ad_ids.dart. -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-3940256099942544~3347511713" />
+
         <!-- flutter_local_notifications: zamanlanmış bildirim alıcıları -->
         <receiver
             android:exported="false"

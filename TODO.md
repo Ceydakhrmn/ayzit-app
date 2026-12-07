@@ -41,6 +41,13 @@ that actually work. Re-add in post-launch updates.
     `onCommentCreated` / `onPostLikeWrite` and turn off the Apps Script,
     otherwise every push arrives twice.
 - [ ] **Ads (AdMob)** — P2
+  - [x] Code in place with Google **test** ads: `lib/services/ad_service.dart`
+    (consent first, starts after the main screen), `lib/widgets/ad_banner.dart`
+    (Social + Exercise only, hidden for premium), ad privacy entry in Settings.
+  - [ ] Real IDs: AdMob app ID in `AndroidManifest.xml` + `Info.plist`, banner
+    unit IDs in `lib/core/ads/ad_ids.dart`.
+  - [ ] Before real ads go live: 20/B exemption certificate → dedicated bank
+    account → IBAN reported to the tax office → AdMob payment profile.
   - Consent dialog (UMP) for personalised ads; never use health data for ads.
   - Update Play Console: Ads → Yes, Advertising ID → Yes (+ `AD_ID` permission),
     and Data Safety (device IDs shared with ad partners, purpose: advertising).
