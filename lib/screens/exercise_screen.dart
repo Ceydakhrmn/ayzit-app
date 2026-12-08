@@ -1,5 +1,3 @@
-import 'dart:ui' show ImageFilter;
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../core/theme/app_colors.dart';
@@ -34,6 +32,9 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
   void initState() {
     super.initState();
     ExerciseUnlockService.instance.load();
+    // Get a video ready only when the user is on this screen; locked cards
+    // are the only place that offers one.
+    RewardedAdService.instance.load();
   }
 
   bool _isLocked(int index) => ExerciseUnlockService.isLocked(
@@ -1058,7 +1059,7 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
 }
 
 // ── Trimester seçici widget ──
-/// A blurred exercise card with a lock; tapping it offers a video or Pro.
+/// A covered exercise card with a lock; tapping it offers a video or Pro.
 class _LockedExerciseCard extends StatelessWidget {
   const _LockedExerciseCard({required this.data});
 
@@ -1071,15 +1072,14 @@ class _LockedExerciseCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(20),
       child: Stack(
         children: [
+          // A plain translucent cover instead of a blur: blurring a large
+          // image on every scroll frame makes mid-range phones stutter.
           IgnorePointer(
-            child: ImageFiltered(
-              imageFilter: ImageFilter.blur(sigmaX: 7, sigmaY: 7),
-              child: ExerciseCard(data: data),
-            ),
+            child: RepaintBoundary(child: ExerciseCard(data: data)),
           ),
           Positioned.fill(
             child: Material(
-              color: Theme.of(context).cardColor.withValues(alpha: 0.35),
+              color: Theme.of(context).cardColor.withValues(alpha: 0.88),
               child: InkWell(
                 onTap: () => showUnlockSheet(context),
                 child: Center(

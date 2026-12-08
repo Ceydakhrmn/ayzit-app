@@ -3,8 +3,10 @@
 // Rewarded video ads: the user chooses to watch a short video and gets
 // something in return (e.g. all exercises unlocked for 24 hours).
 //
-// One ad is kept preloaded so the "watch" button works instantly. Failed
-// loads (no internet, no fill) are retried with a growing delay. Ayzit Pro
+// Loading starts only once a screen that offers a video asks for it (see
+// [load]), not at app start, so startup stays smooth. After that one ad is
+// kept ready. Failed loads (no internet, no fill) are retried with a
+// growing delay. Ayzit Pro
 // users never get one loaded.
 // =============================================
 
@@ -28,6 +30,7 @@ class RewardedAdService {
   bool _loading = false;
   bool _showing = false;
   bool _listening = false;
+  bool _wanted = false;
   int _failures = 0;
   Timer? _retry;
 
@@ -59,11 +62,13 @@ class RewardedAdService {
       _drop();
       return;
     }
-    if (_ads.canShowAds) load();
+    if (_wanted && _ads.canShowAds) load();
   }
 
-  /// Starts loading a video if none is ready. Safe to call any time.
+  /// Starts loading a video if none is ready (or as soon as ads are
+  /// allowed). Safe to call any time.
   void load() {
+    _wanted = true;
     if (_ad != null || _loading || _showing || !_ads.canShowAds) return;
     final unitId = _unitId;
     if (unitId == null) return;

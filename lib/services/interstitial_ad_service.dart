@@ -4,7 +4,8 @@
 //
 // Screens call [onBreak] when the user finishes something (switches tab,
 // closes a post). [InterstitialPacing] decides whether an ad may appear;
-// an ad is preloaded so it opens instantly. Ayzit Pro users never get one
+// the ad is loaded from the first break on, so it opens instantly when
+// its turn comes. Ayzit Pro users never get one
 // loaded or shown.
 // =============================================
 
@@ -48,7 +49,9 @@ class InterstitialAdService {
     _pacing ??= kReleaseMode
         ? InterstitialPacing(startedAt: now)
         : InterstitialPacing.debug(startedAt: now);
-    _load();
+    // No preload here: loading every ad format at once at startup makes
+    // the app stutter. The first break starts the load, so the ad is ready
+    // well before pacing allows one.
   }
 
   void _load() {
