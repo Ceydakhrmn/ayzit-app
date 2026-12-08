@@ -14,8 +14,9 @@ class AdIds {
   AdIds._();
 
   // ── Real IDs (AdMob console → Apps → Ayzit → Ad units) ──
-  // Leave null until the AdMob account and ad units exist.
-  static const String? _androidBannerReal = null;
+  // iOS stays null until an iOS app is added in AdMob.
+  static const String _androidBannerReal =
+      'ca-app-pub-5596389131369145/3826421014';
   static const String? _iosBannerReal = null;
 
   // ── Google's official test IDs (adaptive banner) ──
@@ -34,8 +35,4 @@ class AdIds {
     if (isRelease && real != null && real.isNotEmpty) return real;
     return isAndroid ? androidBannerTest : iosBannerTest;
   }
-
-  /// True while the app still serves test ads in release builds.
-  static bool get usingTestAdsInRelease =>
-      _androidBannerReal == null || _iosBannerReal == null;
 }
