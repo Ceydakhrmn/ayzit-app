@@ -14,14 +14,14 @@ void main() {
       );
     });
 
-    test('release builds fall back to test ads until real IDs are set', () {
+    test('release builds show no ad until the real ID is set', () {
       expect(
         AdIds.banner(isAndroid: true, isRelease: true, androidReal: null),
-        AdIds.androidBannerTest,
+        isNull,
       );
       expect(
         AdIds.banner(isAndroid: true, isRelease: true, androidReal: ''),
-        AdIds.androidBannerTest,
+        isNull,
       );
     });
 
@@ -35,13 +35,42 @@ void main() {
         'ca-ios',
       );
     });
+  });
 
-    test('test IDs are Google sample IDs', () {
+  group('AdIds.interstitial', () {
+    test('debug builds always use test ads', () {
       expect(
-        AdIds.androidBannerTest,
-        startsWith('ca-app-pub-3940256099942544/'),
+        AdIds.interstitial(
+            isAndroid: true, isRelease: false, androidReal: 'real'),
+        AdIds.androidInterstitialTest,
       );
-      expect(AdIds.iosBannerTest, startsWith('ca-app-pub-3940256099942544/'));
+      expect(
+        AdIds.interstitial(isAndroid: false, isRelease: false),
+        AdIds.iosInterstitialTest,
+      );
     });
+
+    test('release builds use the real ID or nothing', () {
+      expect(
+        AdIds.interstitial(isAndroid: true, isRelease: true, androidReal: null),
+        isNull,
+      );
+      expect(
+        AdIds.interstitial(
+            isAndroid: true, isRelease: true, androidReal: 'ca-int'),
+        'ca-int',
+      );
+    });
+  });
+
+  test('test IDs are Google sample IDs', () {
+    for (final id in [
+      AdIds.androidBannerTest,
+      AdIds.iosBannerTest,
+      AdIds.androidInterstitialTest,
+      AdIds.iosInterstitialTest,
+    ]) {
+      expect(id, startsWith('ca-app-pub-3940256099942544/'));
+    }
   });
 }

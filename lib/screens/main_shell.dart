@@ -18,9 +18,11 @@ import '../models/period_log.dart';
 import '../models/reminder_plan.dart';
 import '../providers/auth_provider.dart';
 import '../providers/cycle_provider.dart';
+import '../providers/premium_provider.dart';
 import '../services/activity_service.dart';
 import '../services/ad_service.dart';
 import '../services/app_update_service.dart';
+import '../services/interstitial_ad_service.dart';
 import '../services/reminder_notification_service.dart';
 import 'exercise_screen.dart';
 import 'home_screen.dart';
@@ -50,6 +52,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
       _checkForUpdate();
       // Ads (and their consent form) start only once the main screen is up.
       AdService.instance.init();
+      InterstitialAdService.instance.init();
     });
   }
 
@@ -145,12 +148,18 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   }
 
   void _onTap(int i) {
+    final changed = i != _index;
     setState(() => _index = i);
     _pageController.animateToPage(
       i,
       duration: const Duration(milliseconds: 280),
       curve: Curves.easeInOut,
     );
+    if (changed) {
+      InterstitialAdService.instance.onBreak(
+        isPremium: context.read<PremiumProvider>().isPremium,
+      );
+    }
   }
 
   List<Widget> _pages(bool isPregnancy) => isPregnancy

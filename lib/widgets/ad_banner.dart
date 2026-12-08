@@ -47,15 +47,17 @@ class _AdBannerState extends State<AdBanner> {
   }
 
   Future<void> _load() async {
+    final unitId = AdIds.banner(
+      isAndroid: Platform.isAndroid,
+      isRelease: kReleaseMode,
+    );
+    if (unitId == null) return;
     final width = MediaQuery.sizeOf(context).width.truncate();
     final size = await AdSize.getLargeAnchoredAdaptiveBannerAdSize(width);
     if (!mounted || size == null) return;
 
     final ad = BannerAd(
-      adUnitId: AdIds.banner(
-        isAndroid: Platform.isAndroid,
-        isRelease: kReleaseMode,
-      ),
+      adUnitId: unitId,
       size: size,
       request: const AdRequest(),
       listener: BannerAdListener(

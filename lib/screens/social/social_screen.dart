@@ -17,7 +17,9 @@ import '../../models/activity_item.dart';
 import '../../models/post.dart';
 import '../../models/post_report.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/premium_provider.dart';
 import '../../services/activity_service.dart';
+import '../../services/interstitial_ad_service.dart';
 import '../../services/post_service.dart';
 import '../../widgets/ad_banner.dart';
 import 'activity_screen.dart';
@@ -278,6 +280,17 @@ class _FeedListState extends State<_FeedList>
     }
   }
 
+  /// Opens a post; closing it is a natural break for a full-screen ad.
+  Future<void> _openPost(String postId) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => PostDetailScreen(postId: postId)),
+    );
+    if (!mounted) return;
+    InterstitialAdService.instance.onBreak(
+      isPremium: context.read<PremiumProvider>().isPremium,
+    );
+  }
+
   Future<void> _handleDelete(Post post) async {
     final l10n = AppLocalizations.of(context)!;
     final isEn = !l10n.isTurkish;
@@ -372,11 +385,7 @@ class _FeedListState extends State<_FeedList>
           if (hasBanner && index == 0) {
             return _MonthTopBanner(
               post: _posts.first,
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => PostDetailScreen(postId: _posts.first.id),
-                ),
-              ),
+              onTap: () => _openPost(_posts.first.id),
             );
           }
           // Sonsuz scroll yükleme göstergesi
@@ -391,11 +400,7 @@ class _FeedListState extends State<_FeedList>
           return PostCard(
             post: post,
             postService: _service,
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => PostDetailScreen(postId: post.id),
-              ),
-            ),
+            onTap: () => _openPost(post.id),
             onEdit: () async {
               final updated = await showCreatePostSheet(
                 context,
