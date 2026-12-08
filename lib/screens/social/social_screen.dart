@@ -17,7 +17,6 @@ import '../../models/activity_item.dart';
 import '../../models/post.dart';
 import '../../models/post_report.dart';
 import '../../providers/auth_provider.dart';
-import '../../providers/premium_provider.dart';
 import '../../services/activity_service.dart';
 import '../../services/interstitial_ad_service.dart';
 import '../../services/post_service.dart';
@@ -286,9 +285,7 @@ class _FeedListState extends State<_FeedList>
       MaterialPageRoute(builder: (_) => PostDetailScreen(postId: postId)),
     );
     if (!mounted) return;
-    InterstitialAdService.instance.onBreak(
-      isPremium: context.read<PremiumProvider>().isPremium,
-    );
+    InterstitialAdService.instance.onBreak();
   }
 
   Future<void> _handleDelete(Post post) async {

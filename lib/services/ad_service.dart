@@ -22,6 +22,25 @@ class AdService {
   /// Becomes true once ads may be requested (consent gathered + SDK ready).
   final ValueNotifier<bool> ready = ValueNotifier<bool>(false);
 
+  /// True once setup has finished, whether or not ads became available.
+  final ValueNotifier<bool> finished = ValueNotifier<bool>(false);
+
+  /// Whether the signed-in user has Ayzit Pro. Null until known; ads are
+  /// neither loaded nor shown unless this is false.
+  final ValueNotifier<bool?> userIsPremium = ValueNotifier<bool?>(null);
+
+  /// Fires whenever anything that decides ad eligibility changes.
+  late final Listenable changes =
+      Listenable.merge([ready, finished, userIsPremium]);
+
+  /// Ads may be loaded and shown for the current user right now.
+  bool get canShowAds => ready.value && userIsPremium.value == false;
+
+  /// Setup is done but this device/user cannot get ads (no consent, SDK
+  /// failure, unsupported platform). Features that depend on an ad, such
+  /// as unlocking content with a video, should then not be locked.
+  bool get adsUnavailable => finished.value && !ready.value;
+
   Future<void>? _initFuture;
 
   static bool get _supported =>
@@ -31,14 +50,16 @@ class AdService {
   Future<void> init() => _initFuture ??= _init();
 
   Future<void> _init() async {
-    if (!_supported) return;
     try {
+      if (!_supported) return;
       await _gatherConsent();
       if (!await ConsentInformation.instance.canRequestAds()) return;
       await MobileAds.instance.initialize();
       ready.value = true;
     } catch (e) {
       debugPrint('AdService.init failed: $e');
+    } finally {
+      finished.value = true;
     }
   }
 

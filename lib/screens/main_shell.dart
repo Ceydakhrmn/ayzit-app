@@ -23,6 +23,7 @@ import '../services/activity_service.dart';
 import '../services/ad_service.dart';
 import '../services/app_update_service.dart';
 import '../services/interstitial_ad_service.dart';
+import '../services/rewarded_ad_service.dart';
 import '../services/reminder_notification_service.dart';
 import 'exercise_screen.dart';
 import 'home_screen.dart';
@@ -51,9 +52,21 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkForUpdate();
       // Ads (and their consent form) start only once the main screen is up.
+      // No ad is loaded until we know the user is not on Ayzit Pro.
+      _premium = context.read<PremiumProvider>()..addListener(_syncPremium);
+      _premium!.refresh();
       AdService.instance.init();
       InterstitialAdService.instance.init();
+      RewardedAdService.instance.init();
     });
+  }
+
+  PremiumProvider? _premium;
+
+  void _syncPremium() {
+    final p = _premium;
+    if (p == null || !p.statusKnown) return;
+    AdService.instance.userIsPremium.value = p.isPremium;
   }
 
   /// Uygulama arka plandan dönünce de güncelleme kontrol edilir; aksi halde
@@ -142,6 +155,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _premium?.removeListener(_syncPremium);
     _activitySub?.cancel();
     _pageController.dispose();
     super.dispose();
@@ -156,9 +170,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
       curve: Curves.easeInOut,
     );
     if (changed) {
-      InterstitialAdService.instance.onBreak(
-        isPremium: context.read<PremiumProvider>().isPremium,
-      );
+      InterstitialAdService.instance.onBreak();
     }
   }
 

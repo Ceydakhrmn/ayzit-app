@@ -4,7 +4,8 @@
 //
 // Screens call [onBreak] when the user finishes something (switches tab,
 // closes a post). [InterstitialPacing] decides whether an ad may appear;
-// an ad is preloaded so it opens instantly. Premium users never see one.
+// an ad is preloaded so it opens instantly. Ayzit Pro users never get one
+// loaded or shown.
 // =============================================
 
 import 'dart:io';
@@ -26,16 +27,23 @@ class InterstitialAdService {
   bool _showing = false;
   bool _listening = false;
 
+  AdService get _ads => AdService.instance;
+
   /// Safe to call many times. Starts preloading once ads are allowed.
   void init() {
     if (_listening) return;
     _listening = true;
-    AdService.instance.ready.addListener(_onReady);
-    _onReady();
+    _ads.changes.addListener(_sync);
+    _sync();
   }
 
-  void _onReady() {
-    if (!AdService.instance.ready.value) return;
+  void _sync() {
+    if (_ads.userIsPremium.value == true) {
+      _ad?.dispose();
+      _ad = null;
+      return;
+    }
+    if (!_ads.canShowAds) return;
     final now = DateTime.now();
     _pacing ??= kReleaseMode
         ? InterstitialPacing(startedAt: now)
@@ -44,7 +52,7 @@ class InterstitialAdService {
   }
 
   void _load() {
-    if (_ad != null || _loading) return;
+    if (_ad != null || _loading || !_ads.canShowAds) return;
     final unitId = AdIds.interstitial(
       isAndroid: Platform.isAndroid,
       isRelease: kReleaseMode,
@@ -58,6 +66,10 @@ class InterstitialAdService {
         adLoadCallback: InterstitialAdLoadCallback(
           onAdLoaded: (ad) {
             _loading = false;
+            if (!_ads.canShowAds) {
+              ad.dispose();
+              return;
+            }
             _ad = ad;
           },
           onAdFailedToLoad: (error) {
@@ -73,9 +85,9 @@ class InterstitialAdService {
   }
 
   /// Call at a natural break. Shows an ad only if pacing allows it.
-  void onBreak({required bool isPremium}) {
+  void onBreak() {
     final pacing = _pacing;
-    if (isPremium || pacing == null || _showing) return;
+    if (!_ads.canShowAds || pacing == null || _showing) return;
     // A failed load (e.g. no fill) is retried at the next break.
     if (_ad == null) _load();
     if (!pacing.onBreak(DateTime.now())) return;

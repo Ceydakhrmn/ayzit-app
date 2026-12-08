@@ -1,7 +1,10 @@
 // =============================================
 // widgets/ad_banner.dart
-// Bottom anchored adaptive banner. Takes no space until an ad has loaded,
-// and shows nothing for premium users or when ads are unavailable.
+// Bottom anchored adaptive banner. Takes no space (height 0) until an ad
+// has loaded, and shows nothing for Ayzit Pro users, when the load fails
+// or when ads are unavailable. The ad is disposed with the widget.
+//
+// Never place this on the calendar, cycle logging or symptom screens.
 // =============================================
 
 import 'dart:io';
@@ -9,10 +12,8 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
-import 'package:provider/provider.dart';
 
 import '../core/ads/ad_ids.dart';
-import '../providers/premium_provider.dart';
 import '../services/ad_service.dart';
 
 class AdBanner extends StatefulWidget {
@@ -30,18 +31,22 @@ class _AdBannerState extends State<AdBanner> {
   @override
   void initState() {
     super.initState();
-    AdService.instance.ready.addListener(_onReady);
+    AdService.instance.changes.addListener(_sync);
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _onReady();
+    _sync();
   }
 
-  void _onReady() {
-    if (!mounted || _requested || !AdService.instance.ready.value) return;
-    if (context.read<PremiumProvider>().isPremium) return;
+  void _sync() {
+    if (!mounted) return;
+    if (AdService.instance.userIsPremium.value == true) {
+      _drop();
+      return;
+    }
+    if (_requested || !AdService.instance.canShowAds) return;
     _requested = true;
     _load();
   }
@@ -53,6 +58,8 @@ class _AdBannerState extends State<AdBanner> {
     );
     if (unitId == null) return;
     final width = MediaQuery.sizeOf(context).width.truncate();
+    // Current replacement for the deprecated
+    // getCurrentOrientationAnchoredAdaptiveBannerAdSize.
     final size = await AdSize.getLargeAnchoredAdaptiveBannerAdSize(width);
     if (!mounted || size == null) return;
 
@@ -67,7 +74,12 @@ class _AdBannerState extends State<AdBanner> {
         onAdFailedToLoad: (ad, error) {
           debugPrint('AdBanner failed: ${error.message}');
           ad.dispose();
-          if (mounted) setState(() => _ad = null);
+          if (mounted) {
+            setState(() {
+              _ad = null;
+              _loaded = false;
+            });
+          }
         },
       ),
     );
@@ -75,18 +87,27 @@ class _AdBannerState extends State<AdBanner> {
     await ad.load();
   }
 
+  void _drop() {
+    final ad = _ad;
+    if (ad == null) return;
+    ad.dispose();
+    setState(() {
+      _ad = null;
+      _loaded = false;
+    });
+  }
+
   @override
   void dispose() {
-    AdService.instance.ready.removeListener(_onReady);
+    AdService.instance.changes.removeListener(_sync);
     _ad?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final isPremium = context.watch<PremiumProvider>().isPremium;
     final ad = _ad;
-    if (isPremium || ad == null || !_loaded) return const SizedBox.shrink();
+    if (ad == null || !_loaded) return const SizedBox.shrink();
     return SizedBox(
       width: ad.size.width.toDouble(),
       height: ad.size.height.toDouble(),

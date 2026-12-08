@@ -1,9 +1,16 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../core/theme/app_colors.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/cycle_provider.dart';
+import '../services/ad_service.dart';
+import '../services/exercise_unlock_service.dart';
+import '../services/rewarded_ad_service.dart';
 import '../widgets/exercise_card.dart';
 import '../widgets/ad_banner.dart';
+import '../widgets/unlock_sheet.dart';
 
 class ExerciseScreen extends StatefulWidget {
   const ExerciseScreen({super.key});
@@ -15,6 +22,27 @@ class ExerciseScreen extends StatefulWidget {
 class _ExerciseScreenState extends State<ExerciseScreen> {
   int _trimester = 1;
   bool _warningExpanded = false;
+
+  /// Rebuilds the list when premium status, ad availability or a video
+  /// unlock changes.
+  final Listenable _lockChanges = Listenable.merge([
+    AdService.instance.changes,
+    ExerciseUnlockService.instance.unlockedUntil,
+  ]);
+
+  @override
+  void initState() {
+    super.initState();
+    ExerciseUnlockService.instance.load();
+  }
+
+  bool _isLocked(int index) => ExerciseUnlockService.isLocked(
+        index: index,
+        isPremium: AdService.instance.userIsPremium.value,
+        videosAvailable: RewardedAdService.instance.available,
+        unlockedUntil: ExerciseUnlockService.instance.unlockedUntil.value,
+        now: DateTime.now(),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -108,11 +136,16 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
 
           // ── Egzersiz listesi ──
           Expanded(
-            child: ListView.separated(
-              padding: const EdgeInsets.all(16),
-              itemCount: exercises.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 12),
-              itemBuilder: (context, index) => ExerciseCard(data: exercises[index]),
+            child: ListenableBuilder(
+              listenable: _lockChanges,
+              builder: (context, _) => ListView.separated(
+                padding: const EdgeInsets.all(16),
+                itemCount: exercises.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 12),
+                itemBuilder: (context, index) => _isLocked(index)
+                    ? _LockedExerciseCard(data: exercises[index])
+                    : ExerciseCard(data: exercises[index]),
+              ),
             ),
           ),
           const Center(child: AdBanner()),
@@ -1025,6 +1058,76 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
 }
 
 // ── Trimester seçici widget ──
+/// A blurred exercise card with a lock; tapping it offers a video or Pro.
+class _LockedExerciseCard extends StatelessWidget {
+  const _LockedExerciseCard({required this.data});
+
+  final ExerciseData data;
+
+  @override
+  Widget build(BuildContext context) {
+    final isTr = AppLocalizations.of(context)!.isTurkish;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: Stack(
+        children: [
+          IgnorePointer(
+            child: ImageFiltered(
+              imageFilter: ImageFilter.blur(sigmaX: 7, sigmaY: 7),
+              child: ExerciseCard(data: data),
+            ),
+          ),
+          Positioned.fill(
+            child: Material(
+              color: Theme.of(context).cardColor.withValues(alpha: 0.35),
+              child: InkWell(
+                onTap: () => showUnlockSheet(context),
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 56,
+                        height: 56,
+                        decoration: const BoxDecoration(
+                          color: AppColors.primary,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(Icons.lock_rounded,
+                            color: Colors.white, size: 28),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        data.name,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                          color: Theme.of(context).colorScheme.onSurface,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        isTr
+                            ? 'Kilidi açmak için dokun'
+                            : 'Tap to unlock',
+                        style: const TextStyle(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _TrimesterPicker extends StatelessWidget {
   final int selected;
   final ValueChanged<int> onChanged;

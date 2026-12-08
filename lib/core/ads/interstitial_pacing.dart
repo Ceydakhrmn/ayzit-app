@@ -5,9 +5,9 @@
 // AdMob policy forbids full-screen ads that interrupt the user or pop up on
 // every tap, so ads are only offered at natural breaks (switching tabs,
 // closing a post) and are capped:
-//   * never right after the app opens,
-//   * a minimum gap between two ads,
-//   * only after several breaks since the last ad.
+//   * never in the first 2 minutes after the app opens,
+//   * at least 3 minutes between two ads,
+//   * only on every 4th break.
 // =============================================
 
 class InterstitialPacing {
@@ -15,7 +15,7 @@ class InterstitialPacing {
     required this.startedAt,
     this.firstDelay = const Duration(minutes: 2),
     this.minGap = const Duration(minutes: 3),
-    this.breaksPerAd = 3,
+    this.breaksPerAd = 4,
   });
 
   /// Faster pacing for debug builds, so the ad can be tried out quickly.

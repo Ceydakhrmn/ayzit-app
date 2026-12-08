@@ -14,9 +14,10 @@ void main() {
     }
   });
 
-  test('an ad needs several breaks', () {
+  test('an ad needs 4 breaks', () {
     final p = pacing();
     final t = at(const Duration(minutes: 5));
+    expect(p.onBreak(t), isFalse);
     expect(p.onBreak(t), isFalse);
     expect(p.onBreak(t), isFalse);
     expect(p.onBreak(t), isTrue);
@@ -27,6 +28,7 @@ void main() {
     final t = at(const Duration(minutes: 5));
     p
       ..onBreak(t)
+      ..onBreak(t)
       ..onBreak(t);
     expect(p.onBreak(t), isTrue);
     p.markShown(t);
@@ -35,7 +37,9 @@ void main() {
     for (var i = 0; i < 5; i++) {
       expect(p.onBreak(soon), isFalse);
     }
-    // Breaks during the gap still count, so the next allowed break shows.
+    // Breaks during the gap still count, so the first break after 3 minutes
+    // shows; 2 min 59 s is still too early.
+    expect(p.onBreak(t.add(const Duration(minutes: 2, seconds: 59))), isFalse);
     expect(p.onBreak(t.add(const Duration(minutes: 3))), isTrue);
   });
 
@@ -46,8 +50,10 @@ void main() {
       ..onBreak(t)
       ..onBreak(t)
       ..onBreak(t)
+      ..onBreak(t)
       ..markShown(t);
     final later = t.add(const Duration(minutes: 10));
+    expect(p.onBreak(later), isFalse);
     expect(p.onBreak(later), isFalse);
     expect(p.onBreak(later), isFalse);
     expect(p.onBreak(later), isTrue);

@@ -12,10 +12,14 @@ import '../services/purchase_service.dart';
 class PremiumProvider extends ChangeNotifier {
   bool _isPremium = false;
   bool _loading = true;
+  bool _statusKnown = false;
   Offerings? _offerings;
 
   bool get isPremium => _isPremium;
   bool get loading => _loading;
+
+  /// True once [isPremium] reflects RevenueCat (offerings may still load).
+  bool get statusKnown => _statusKnown;
   Offerings? get offerings => _offerings;
 
   /// Call once after RevenueCat is initialised.
@@ -24,6 +28,8 @@ class PremiumProvider extends ChangeNotifier {
     notifyListeners();
 
     _isPremium = await PurchaseService.instance.isPremium();
+    _statusKnown = true;
+    notifyListeners();
     _offerings = await PurchaseService.instance.getOfferings();
 
     _loading = false;
@@ -37,6 +43,7 @@ class PremiumProvider extends ChangeNotifier {
 
     _isPremium = info.entitlements.active
         .containsKey(PurchaseService.entitlementId);
+    _statusKnown = true;
     notifyListeners();
     return _isPremium;
   }
@@ -48,6 +55,7 @@ class PremiumProvider extends ChangeNotifier {
 
     _isPremium = info.entitlements.active
         .containsKey(PurchaseService.entitlementId);
+    _statusKnown = true;
     notifyListeners();
     return _isPremium;
   }
