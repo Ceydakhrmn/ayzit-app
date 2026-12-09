@@ -31,7 +31,7 @@ class _ExerciseScreenState extends State<ExerciseScreen>
   /// unlock changes.
   final Listenable _lockChanges = Listenable.merge([
     AdService.instance.changes,
-    ExerciseUnlockService.instance.unlockedUntil,
+    ExerciseUnlockService.instance.unlocks,
   ]);
 
   @override
@@ -46,11 +46,13 @@ class _ExerciseScreenState extends State<ExerciseScreen>
     });
   }
 
-  bool _isLocked(int index) => ExerciseUnlockService.isLocked(
+  bool _isLocked(int index, ExerciseData data) =>
+      ExerciseUnlockService.isLocked(
         index: index,
         isPremium: AdService.instance.userIsPremium.value,
         videosAvailable: RewardedAdService.instance.available,
-        unlockedUntil: ExerciseUnlockService.instance.unlockedUntil.value,
+        unlockedUntil:
+            ExerciseUnlockService.instance.unlockedUntil(data.type.name),
         now: DateTime.now(),
       );
 
@@ -153,9 +155,10 @@ class _ExerciseScreenState extends State<ExerciseScreen>
                 padding: const EdgeInsets.all(16),
                 itemCount: exercises.length,
                 separatorBuilder: (_, _) => const SizedBox(height: 12),
-                itemBuilder: (context, index) => _isLocked(index)
-                    ? _LockedExerciseCard(data: exercises[index])
-                    : ExerciseCard(data: exercises[index]),
+                itemBuilder: (context, index) =>
+                    _isLocked(index, exercises[index])
+                        ? _LockedExerciseCard(data: exercises[index])
+                        : ExerciseCard(data: exercises[index]),
               ),
             ),
           ),
@@ -1091,7 +1094,11 @@ class _LockedExerciseCard extends StatelessWidget {
             child: Material(
               color: Theme.of(context).cardColor.withValues(alpha: 0.88),
               child: InkWell(
-                onTap: () => showUnlockSheet(context),
+                onTap: () => showUnlockSheet(
+                  context,
+                  exerciseKey: data.type.name,
+                  exerciseName: data.name,
+                ),
                 child: Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,

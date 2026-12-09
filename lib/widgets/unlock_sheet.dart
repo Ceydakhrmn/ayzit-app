@@ -1,7 +1,7 @@
 // =============================================
 // widgets/unlock_sheet.dart
 // Bottom sheet shown when a free user taps locked content. Two choices:
-//   1. Watch a short rewarded video → everything unlocked for 2 hours.
+//   1. Watch a short rewarded video → this exercise unlocked for 24 hours.
 //   2. Go to the Ayzit Pro paywall for unlimited access.
 // While the video is not ready the button is disabled with a short note,
 // so the user is never left waiting on a dead button.
@@ -17,8 +17,12 @@ import '../screens/paywall_screen.dart';
 import '../services/exercise_unlock_service.dart';
 import '../services/rewarded_ad_service.dart';
 
-/// Returns true if the content was unlocked by a video.
-Future<bool> showUnlockSheet(BuildContext context) async {
+/// Returns true if the exercise was unlocked by a video.
+Future<bool> showUnlockSheet(
+  BuildContext context, {
+  required String exerciseKey,
+  required String exerciseName,
+}) async {
   RewardedAdService.instance.load();
   final unlocked = await showModalBottomSheet<bool>(
     context: context,
@@ -27,13 +31,17 @@ Future<bool> showUnlockSheet(BuildContext context) async {
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
-    builder: (_) => const _UnlockSheet(),
+    builder: (_) =>
+        _UnlockSheet(exerciseKey: exerciseKey, exerciseName: exerciseName),
   );
   return unlocked == true;
 }
 
 class _UnlockSheet extends StatefulWidget {
-  const _UnlockSheet();
+  const _UnlockSheet({required this.exerciseKey, required this.exerciseName});
+
+  final String exerciseKey;
+  final String exerciseName;
 
   @override
   State<_UnlockSheet> createState() => _UnlockSheetState();
@@ -65,7 +73,8 @@ class _UnlockSheetState extends State<_UnlockSheet> {
     setState(() => _watching = true);
     final earned = await RewardedAdService.instance.show();
     if (earned) {
-      await ExerciseUnlockService.instance.unlockAfterVideo();
+      await ExerciseUnlockService.instance
+          .unlockAfterVideo(widget.exerciseKey);
     }
     if (!mounted) return;
     setState(() => _watching = false);
@@ -73,14 +82,14 @@ class _UnlockSheetState extends State<_UnlockSheet> {
       Navigator.of(context).pop(true);
       messenger.showSnackBar(SnackBar(
         content: Text(isTr
-            ? 'Tüm egzersizler 2 saat boyunca açık 🎉'
-            : 'All exercises are unlocked for 2 hours 🎉'),
+            ? '${widget.exerciseName} 24 saat boyunca açık 🎉'
+            : '${widget.exerciseName} is unlocked for 24 hours 🎉'),
       ));
     } else {
       messenger.showSnackBar(SnackBar(
         content: Text(isTr
-            ? 'Egzersizlerin açılması için videoyu sonuna kadar izlemelisin.'
-            : 'Watch the video to the end to unlock the exercises.'),
+            ? 'Egzersizin açılması için videoyu sonuna kadar izlemelisin.'
+            : 'Watch the video to the end to unlock the exercise.'),
       ));
     }
   }
@@ -123,7 +132,7 @@ class _UnlockSheetState extends State<_UnlockSheet> {
           ),
           const SizedBox(height: 16),
           Text(
-            isTr ? 'Bu egzersiz kilitli' : 'This exercise is locked',
+            widget.exerciseName,
             style: theme.textTheme.titleLarge
                 ?.copyWith(fontWeight: FontWeight.w800),
             textAlign: TextAlign.center,
@@ -131,8 +140,8 @@ class _UnlockSheetState extends State<_UnlockSheet> {
           const SizedBox(height: 8),
           Text(
             isTr
-                ? 'Kısa bir video izleyerek tüm egzersizleri 2 saat boyunca ücretsiz açabilirsin.'
-                : 'Watch a short video to unlock all exercises for free for 2 hours.',
+                ? 'Bu egzersiz kilitli. Kısa bir video izleyerek 24 saat boyunca ücretsiz açabilirsin.'
+                : 'This exercise is locked. Watch a short video to unlock it for free for 24 hours.',
             style: TextStyle(color: muted, height: 1.4),
             textAlign: TextAlign.center,
           ),

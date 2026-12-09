@@ -2,7 +2,7 @@
 // services/rewarded_ad_service.dart
 // Rewarded video ads (AdMob rewarded interstitial format): the user
 // chooses to watch a short video from the unlock sheet and gets
-// something in return (e.g. all exercises unlocked for 2 hours).
+// something in return (e.g. an exercise unlocked for 24 hours).
 //
 // Loading starts only once a screen that offers a video asks for it (see
 // [load]), not at app start, so startup stays smooth. After that one ad is

@@ -9,14 +9,13 @@ void main() {
     bool? isPremium = false,
     bool videosAvailable = true,
     DateTime? unlockedUntil,
-  }) =>
-      ExerciseUnlockService.isLocked(
-        index: index,
-        isPremium: isPremium,
-        videosAvailable: videosAvailable,
-        unlockedUntil: unlockedUntil,
-        now: now,
-      );
+  }) => ExerciseUnlockService.isLocked(
+    index: index,
+    isPremium: isPremium,
+    videosAvailable: videosAvailable,
+    unlockedUntil: unlockedUntil,
+    now: now,
+  );
 
   test('the first 3 exercises are always free', () {
     for (var i = 0; i < ExerciseUnlockService.freeCount; i++) {
@@ -44,5 +43,32 @@ void main() {
       locked(unlockedUntil: now.subtract(const Duration(minutes: 1))),
       isTrue,
     );
+  });
+
+  test('a video unlocks one exercise for 24 hours', () {
+    expect(ExerciseUnlockService.unlockDuration, const Duration(hours: 24));
+  });
+
+  test('unlocks are saved per exercise and survive a restart', () {
+    final unlocks = {
+      'butterfly': now.add(const Duration(hours: 5)),
+      'camel': now.add(const Duration(hours: 20)),
+    };
+    final restored = ExerciseUnlockService.decode(
+      ExerciseUnlockService.encode(unlocks),
+      now: now,
+    );
+    expect(restored, unlocks);
+    expect(restored.containsKey('child'), isFalse);
+  });
+
+  test('ended unlocks and broken entries are dropped', () {
+    final restored = ExerciseUnlockService.decode([
+      'butterfly|${now.subtract(const Duration(minutes: 1)).millisecondsSinceEpoch}',
+      'camel|${now.add(const Duration(hours: 1)).millisecondsSinceEpoch}',
+      'broken',
+      'bad|notanumber',
+    ], now: now);
+    expect(restored.keys, ['camel']);
   });
 }
