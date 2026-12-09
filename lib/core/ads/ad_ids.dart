@@ -22,7 +22,8 @@ class AdIds {
   static const String _androidBannerReal =
       'ca-app-pub-5596389131369145/3826421014';
   static const String? _iosBannerReal = null;
-  static const String? _androidInterstitialReal = null;
+  static const String _androidInterstitialReal =
+      'ca-app-pub-5596389131369145/1449940620';
   static const String? _iosInterstitialReal = null;
   static const String? _androidRewardedReal = null;
   static const String? _iosRewardedReal = null;
