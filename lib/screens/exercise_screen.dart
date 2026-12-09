@@ -17,7 +17,13 @@ class ExerciseScreen extends StatefulWidget {
   State<ExerciseScreen> createState() => _ExerciseScreenState();
 }
 
-class _ExerciseScreenState extends State<ExerciseScreen> {
+class _ExerciseScreenState extends State<ExerciseScreen>
+    with AutomaticKeepAliveClientMixin {
+  // Keep the screen (and its banner) alive between tab switches, so it is
+  // not rebuilt and a new ad is not requested on every visit.
+  @override
+  bool get wantKeepAlive => true;
+
   int _trimester = 1;
   bool _warningExpanded = false;
 
@@ -33,8 +39,11 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
     super.initState();
     ExerciseUnlockService.instance.load();
     // Get a video ready only when the user is on this screen; locked cards
-    // are the only place that offers one.
-    RewardedAdService.instance.load();
+    // are the only place that offers one. Wait until the page transition is
+    // over so the load does not compete with the animation.
+    Future.delayed(const Duration(seconds: 1), () {
+      if (mounted) RewardedAdService.instance.load();
+    });
   }
 
   bool _isLocked(int index) => ExerciseUnlockService.isLocked(
@@ -47,6 +56,7 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final provider = context.watch<CycleProvider>();
     final mode = provider.appMode;
     final isDark = Theme.of(context).brightness == Brightness.dark;

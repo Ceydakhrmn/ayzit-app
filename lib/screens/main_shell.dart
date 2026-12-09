@@ -163,12 +163,19 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
 
   void _onTap(int i) {
     final changed = i != _index;
+    final distance = (i - _index).abs();
     setState(() => _index = i);
-    _pageController.animateToPage(
-      i,
-      duration: const Duration(milliseconds: 280),
-      curve: Curves.easeInOut,
-    );
+    // Sliding past several tabs builds every page in between (each with its
+    // own data and ads), which stutters; jump straight there instead.
+    if (distance > 1) {
+      _pageController.jumpToPage(i);
+    } else {
+      _pageController.animateToPage(
+        i,
+        duration: const Duration(milliseconds: 280),
+        curve: Curves.easeInOut,
+      );
+    }
     if (changed) {
       InterstitialAdService.instance.onBreak();
     }

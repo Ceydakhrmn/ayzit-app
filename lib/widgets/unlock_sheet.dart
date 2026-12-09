@@ -1,7 +1,7 @@
 // =============================================
 // widgets/unlock_sheet.dart
 // Bottom sheet shown when a free user taps locked content. Two choices:
-//   1. Watch a short rewarded video → everything unlocked for 24 hours.
+//   1. Watch a short rewarded video → everything unlocked for 2 hours.
 //   2. Go to the Ayzit Pro paywall for unlimited access.
 // While the video is not ready the button is disabled with a short note,
 // so the user is never left waiting on a dead button.
@@ -73,8 +73,8 @@ class _UnlockSheetState extends State<_UnlockSheet> {
       Navigator.of(context).pop(true);
       messenger.showSnackBar(SnackBar(
         content: Text(isTr
-            ? 'Tüm egzersizler 24 saat boyunca açık 🎉'
-            : 'All exercises are unlocked for 24 hours 🎉'),
+            ? 'Tüm egzersizler 2 saat boyunca açık 🎉'
+            : 'All exercises are unlocked for 2 hours 🎉'),
       ));
     } else {
       messenger.showSnackBar(SnackBar(
@@ -131,8 +131,8 @@ class _UnlockSheetState extends State<_UnlockSheet> {
           const SizedBox(height: 8),
           Text(
             isTr
-                ? 'Kısa bir video izleyerek tüm egzersizleri 24 saat boyunca ücretsiz açabilirsin.'
-                : 'Watch a short video to unlock all exercises for free for 24 hours.',
+                ? 'Kısa bir video izleyerek tüm egzersizleri 2 saat boyunca ücretsiz açabilirsin.'
+                : 'Watch a short video to unlock all exercises for free for 2 hours.',
             style: TextStyle(color: muted, height: 1.4),
             textAlign: TextAlign.center,
           ),

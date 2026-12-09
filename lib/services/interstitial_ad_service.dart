@@ -91,8 +91,11 @@ class InterstitialAdService {
   void onBreak() {
     final pacing = _pacing;
     if (!_ads.canShowAds || pacing == null || _showing) return;
-    // A failed load (e.g. no fill) is retried at the next break.
-    if (_ad == null) _load();
+    // A failed load (e.g. no fill) is retried at the next break. Start it
+    // after the page transition so it does not make the animation stutter.
+    if (_ad == null) {
+      Future.delayed(const Duration(seconds: 1), _load);
+    }
     if (!pacing.onBreak(DateTime.now())) return;
 
     final ad = _ad;

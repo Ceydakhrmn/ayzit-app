@@ -4,7 +4,7 @@
 //
 // The first [freeCount] exercises of every list are always free. The rest
 // are locked for free users, unless they watched a rewarded video in the
-// last 24 hours. Nothing is locked when videos cannot be offered (e.g. ads
+// last 2 hours. Nothing is locked when videos cannot be offered (e.g. ads
 // are off in this build or the user declined ad consent), so content is
 // never locked without a free way to open it.
 // =============================================
@@ -17,7 +17,7 @@ class ExerciseUnlockService {
   static final ExerciseUnlockService instance = ExerciseUnlockService._();
 
   static const int freeCount = 3;
-  static const Duration unlockDuration = Duration(hours: 24);
+  static const Duration unlockDuration = Duration(hours: 2);
   static const String _prefsKey = 'exercises_unlocked_until';
 
   /// End of the current video unlock, or null if none.
