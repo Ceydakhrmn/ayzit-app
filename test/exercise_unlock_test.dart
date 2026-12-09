@@ -71,4 +71,19 @@ void main() {
     ], now: now);
     expect(restored.keys, ['camel']);
   });
+
+  test('articles and the garden need a video only for free users', () {
+    bool needs({bool? isPremium = false, bool videos = true, DateTime? until}) =>
+        ExerciseUnlockService.needsVideo(
+          isPremium: isPremium,
+          videosAvailable: videos,
+          unlockedUntil: until,
+          now: now,
+        );
+    expect(needs(), isTrue);
+    expect(needs(isPremium: true), isFalse);
+    expect(needs(isPremium: null), isFalse);
+    expect(needs(videos: false), isFalse);
+    expect(needs(until: now.add(const Duration(hours: 3))), isFalse);
+  });
 }

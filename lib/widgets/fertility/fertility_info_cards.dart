@@ -15,6 +15,8 @@
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../services/exercise_unlock_service.dart';
+import '../unlock_sheet.dart';
 
 const _purple = Color(0xFF7C3AED);
 const _green  = Color(0xFF059669);
@@ -37,6 +39,7 @@ class FertilityPrepCard extends StatelessWidget {
       subtitle: l10n.fertilityPrepSubtitle,
       summary: l10n.fertilityPrepSummary,
       accentColor: _green,
+      lockKey: 'article_fertility_prep',
       onDetail: () => _openSheet(context, _FertilityPrepSheet(isEn: !l10n.isTurkish)),
     );
   }
@@ -54,6 +57,7 @@ class PregnancySymptomsCard extends StatelessWidget {
       subtitle: l10n.pregnancySymptomsSubtitle,
       summary: l10n.pregnancySymptomsSummary,
       accentColor: _rose,
+      lockKey: 'article_pregnancy_symptoms',
       onDetail: () => _openSheet(context, _PregnancySymptomsSheet(isEn: !l10n.isTurkish)),
     );
   }
@@ -105,7 +109,12 @@ class _InfoCard extends StatelessWidget {
   final Color accentColor;
   final VoidCallback onDetail;
 
+  /// When set, the article needs a rewarded video (or Ayzit Pro) to open;
+  /// a video keeps it open for 24 hours.
+  final String? lockKey;
+
   const _InfoCard({
+    this.lockKey,
     required this.emoji,
     required this.title,
     required this.subtitle,
@@ -186,12 +195,41 @@ class _InfoCard extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           // ── Detaylı Bilgi butonu ──────────────────────────────────────
-          SizedBox(
+          ListenableBuilder(
+            listenable: videoGateChanges,
+            builder: (context, _) => _detailButton(context),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _detailButton(BuildContext context) {
+    final key = lockKey;
+    // Reads saved unlocks once; the builder reruns when they arrive.
+    if (key != null) ExerciseUnlockService.instance.load();
+    final locked = key != null && needsVideo(key);
+    final isTr = AppLocalizations.of(context)!.isTurkish;
+    return SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
-              onPressed: onDetail,
-              icon: const Icon(Icons.menu_book_outlined, size: 15),
-              label: Text(AppLocalizations.of(context)?.detailInfoBtn2 ?? 'Detaylı Bilgi'),
+              onPressed: key == null
+                  ? onDetail
+                  : () => openWithVideo(
+                        context,
+                        key: key,
+                        title: title,
+                        open: onDetail,
+                      ),
+              icon: Icon(
+                  locked
+                      ? Icons.play_circle_outline_rounded
+                      : Icons.menu_book_outlined,
+                  size: 15),
+              label: Text(locked
+                  ? (isTr ? 'Video izleyerek oku' : 'Watch a video to read')
+                  : (AppLocalizations.of(context)?.detailInfoBtn2 ??
+                      'Detaylı Bilgi')),
               style: OutlinedButton.styleFrom(
                 foregroundColor: accentColor,
                 side: BorderSide(color: accentColor.withValues(alpha: 0.45)),
@@ -202,10 +240,7 @@ class _InfoCard extends StatelessWidget {
                     fontWeight: FontWeight.w700, fontSize: 13),
               ),
             ),
-          ),
-        ],
-      ),
-    );
+          );
   }
 }
 

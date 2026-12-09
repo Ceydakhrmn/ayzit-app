@@ -4,6 +4,7 @@
 //
 // • Ağaç gerçek gebelik haftasından başlar (provider.gardenWeek).
 // • Haftada 1 kez dokunulabilir (7 günlük kilit).
+// • Ücretsiz kullanıcı her büyütmede kısa bir video izler (Pro izlemez).
 // • Kilitliyse "X gün kaldı" dialogu gösterilir.
 // • 42. hafta aşılınca "Doğum gerçekleşti mi?" uyarısı çıkar.
 // =============================================
@@ -14,6 +15,7 @@ import 'package:provider/provider.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../providers/cycle_provider.dart';
+import '../../widgets/unlock_sheet.dart';
 import '../../widgets/pregnancy/baby_development_card.dart';
 
 // Lottie kare haritası: [haftaStart, haftaEnd, frameStart, frameEnd]
@@ -94,7 +96,20 @@ class _GardenScreenState extends State<GardenScreen>
       return;
     }
 
-    // Serbest — haftayı ilerlet
+    // Serbest — ücretsiz kullanıcı ağacı büyütmek için kısa bir video izler.
+    if (needsVideo(null)) {
+      final isEn = !AppLocalizations.of(context)!.isTurkish;
+      final earned = await showVideoGateSheet(
+        context,
+        title: isEn ? 'Grow your tree' : 'Ağacını büyüt',
+        message: isEn
+            ? 'Watch a short video to grow your garden into this week.'
+            : 'Bahçeni bu haftaya büyütmek için kısa bir video izle.',
+        watchLabel:
+            isEn ? 'Watch a Short Video to Grow' : 'Kısa Video İzle ve Büyüt',
+      );
+      if (!earned) return;
+    }
     await provider.advanceGardenWeek();
   }
 

@@ -1,6 +1,7 @@
 // =============================================
 // services/exercise_unlock_service.dart
-// Which exercises are free and which need a rewarded video or Ayzit Pro.
+// Which exercises and articles are free and which need a rewarded video
+// or Ayzit Pro.
 //
 // The first [freeCount] exercises of every list are always free. Each of
 // the others is locked for free users until they watch a rewarded video
@@ -74,6 +75,22 @@ class ExerciseUnlockService {
     required DateTime now,
   }) {
     if (index < freeCount) return false;
+    return needsVideo(
+      isPremium: isPremium,
+      videosAvailable: videosAvailable,
+      unlockedUntil: unlockedUntil,
+      now: now,
+    );
+  }
+
+  /// Whether gated content (any exercise past the free ones, an article,
+  /// growing the garden) needs a video right now.
+  static bool needsVideo({
+    required bool? isPremium,
+    required bool videosAvailable,
+    required DateTime? unlockedUntil,
+    required DateTime now,
+  }) {
     if (isPremium != false) return false; // Pro, or not known yet
     if (!videosAvailable) return false;
     if (unlockedUntil != null && now.isBefore(unlockedUntil)) return false;
