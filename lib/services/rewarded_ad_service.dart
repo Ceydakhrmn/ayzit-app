@@ -1,6 +1,7 @@
 // =============================================
 // services/rewarded_ad_service.dart
-// Rewarded video ads: the user chooses to watch a short video and gets
+// Rewarded video ads (AdMob rewarded interstitial format): the user
+// chooses to watch a short video from the unlock sheet and gets
 // something in return (e.g. all exercises unlocked for 2 hours).
 //
 // Loading starts only once a screen that offers a video asks for it (see
@@ -26,7 +27,7 @@ class RewardedAdService {
   /// True while a video is loaded and ready to show.
   final ValueNotifier<bool> loaded = ValueNotifier<bool>(false);
 
-  RewardedAd? _ad;
+  RewardedInterstitialAd? _ad;
   bool _loading = false;
   bool _showing = false;
   bool _listening = false;
@@ -37,9 +38,9 @@ class RewardedAdService {
   AdService get _ads => AdService.instance;
 
   String? get _unitId => AdIds.rewarded(
-        isAndroid: !kIsWeb && Platform.isAndroid,
-        isRelease: kReleaseMode,
-      );
+    isAndroid: !kIsWeb && Platform.isAndroid,
+    isRelease: kReleaseMode,
+  );
 
   /// Whether this build and device can offer rewarded videos at all. When
   /// false, content that would be unlocked by a video must not be locked.
@@ -75,10 +76,10 @@ class RewardedAdService {
     _retry?.cancel();
     _loading = true;
     try {
-      RewardedAd.load(
+      RewardedInterstitialAd.load(
         adUnitId: unitId,
         request: const AdRequest(),
-        rewardedAdLoadCallback: RewardedAdLoadCallback(
+        rewardedInterstitialAdLoadCallback: RewardedInterstitialAdLoadCallback(
           onAdLoaded: (ad) {
             _loading = false;
             _failures = 0;
