@@ -17,7 +17,7 @@ class ExerciseUnlockService {
   ExerciseUnlockService._();
   static final ExerciseUnlockService instance = ExerciseUnlockService._();
 
-  static const int freeCount = 3;
+  static const int freeCount = 2;
   static const Duration unlockDuration = Duration(hours: 24);
   static const String _prefsKey = 'exercise_unlocks';
   // Earlier builds unlocked every exercise with one video.

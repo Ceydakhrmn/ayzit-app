@@ -17,7 +17,7 @@ void main() {
     now: now,
   );
 
-  test('the first 3 exercises are always free', () {
+  test('the first 2 exercises are always free', () {
     for (var i = 0; i < ExerciseUnlockService.freeCount; i++) {
       expect(locked(index: i), isFalse);
     }
