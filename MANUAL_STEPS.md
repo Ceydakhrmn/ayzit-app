@@ -1,4 +1,4 @@
-# Lunora — Manuel Kurulum Adımları
+# Ayzit — Manuel Kurulum Adımları
 
 Kod tarafındaki tüm refactor tamamlandı. Aşağıdaki manuel adımları **sırayla** uygulaman gerekiyor. Bir adım bitmeden diğerine geçme.
 
@@ -14,7 +14,7 @@ Kod tarafındaki tüm refactor tamamlandı. Aşağıdaki manuel adımları **sı
 
 Projenin kök dizininde olduğundan emin ol:
 ```bash
-cd /Users/candroid/Documents/GitHub/lunora-app
+cd /Users/candroid/Documents/GitHub/ayzit-app
 ```
 
 ---
@@ -24,7 +24,7 @@ cd /Users/candroid/Documents/GitHub/lunora-app
 ```bash
 firebase login
 ```
-Projelerinin listelendiğini görmelisin. Mevcut Lunora projesinin orada olduğunu doğrula.
+Projelerinin listelendiğini görmelisin. Mevcut Ayzit projesinin (ayzit-app) orada olduğunu doğrula.
 
 ---
 
