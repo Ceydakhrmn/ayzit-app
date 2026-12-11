@@ -1,4 +1,4 @@
-# Lunora — Project Board
+# Ayzit — Project Board
 
 > Priority: **P1** = high · **P2** = medium · **P3** = low
 > Mark done items by changing `- [ ]` to `- [x]`.
