@@ -46,6 +46,41 @@ class AdService {
   static bool get _supported =>
       !kIsWeb && (Platform.isAndroid || Platform.isIOS);
 
+  /// Name of the Settings row that reopens the consent form. The privacy
+  /// policy points users to this exact label, so both read it from here.
+  static String privacyChoicesLabel({required bool isEn}) =>
+      isEn ? 'Ad Privacy Choices' : 'Reklam Gizlilik Tercihleri';
+
+  // Debug-only way to see the consent forms of another region, e.g.
+  // flutter run --dart-define=UMP_DEBUG_GEOGRAPHY=eea \
+  //   --dart-define=UMP_TEST_DEVICE_IDS=<hashed id from logcat>
+  static const _debugGeography = String.fromEnvironment('UMP_DEBUG_GEOGRAPHY');
+  static const _debugDeviceIds = String.fromEnvironment('UMP_TEST_DEVICE_IDS');
+
+  /// Consent debug settings for the given build flags; always null in
+  /// release builds or when no known geography is set.
+  @visibleForTesting
+  static ConsentDebugSettings? debugSettingsFor({
+    required bool isRelease,
+    required String geography,
+    required String deviceIds,
+  }) {
+    if (isRelease) return null;
+    final geo = switch (geography.trim().toLowerCase()) {
+      'eea' => DebugGeography.debugGeographyEea,
+      'us' => DebugGeography.debugGeographyRegulatedUsState,
+      'other' => DebugGeography.debugGeographyOther,
+      _ => null,
+    };
+    if (geo == null) return null;
+    final ids = deviceIds
+        .split(',')
+        .map((id) => id.trim())
+        .where((id) => id.isNotEmpty)
+        .toList();
+    return ConsentDebugSettings(debugGeography: geo, testIdentifiers: ids);
+  }
+
   /// Safe to call many times; the work runs once.
   Future<void> init() => _initFuture ??= _init();
 
@@ -65,18 +100,35 @@ class AdService {
 
   /// Asks for consent where the law requires it (e.g. EEA/UK). Completes
   /// even on errors or if the form never answers.
-  Future<void> _gatherConsent() {
+  Future<void> _gatherConsent() async {
     final done = Completer<void>();
     void finish([Object? error]) {
       if (error != null) debugPrint('AdService consent: $error');
       if (!done.isCompleted) done.complete();
     }
 
+    final debugSettings = debugSettingsFor(
+      isRelease: kReleaseMode,
+      geography: _debugGeography,
+      deviceIds: _debugDeviceIds,
+    );
+    // A debug region only takes effect on a fresh consent state, so test
+    // builds that set one start from scratch on every launch.
+    if (debugSettings != null) await ConsentInformation.instance.reset();
+
     ConsentInformation.instance.requestConsentInfoUpdate(
-      ConsentRequestParameters(),
-      () => ConsentForm.loadAndShowConsentFormIfRequired(
-        (formError) => finish(formError?.message),
-      ),
+      ConsentRequestParameters(consentDebugSettings: debugSettings),
+      () async {
+        if (debugSettings != null) {
+          final info = ConsentInformation.instance;
+          debugPrint('AdService debug: status=${await info.getConsentStatus()} '
+              'formAvailable=${await info.isConsentFormAvailable()} '
+              'privacyOptions=${await info.getPrivacyOptionsRequirementStatus()}');
+        }
+        ConsentForm.loadAndShowConsentFormIfRequired(
+          (formError) => finish(formError?.message),
+        );
+      },
       (error) => finish(error.message),
     );
     return done.future.timeout(const Duration(seconds: 20), onTimeout: () {});

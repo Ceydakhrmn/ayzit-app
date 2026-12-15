@@ -7,6 +7,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
+import '../services/ad_service.dart';
 
 class PrivacyPolicyScreen extends StatelessWidget {
   final bool showTerms;
@@ -49,10 +50,13 @@ class _PrivacyContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final adChoices = isEn
+        ? 'Settings → Legal → ${AdService.privacyChoicesLabel(isEn: true)}'
+        : 'Ayarlar → Yasal → ${AdService.privacyChoicesLabel(isEn: false)}';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _updated(isEn ? 'Last updated: May 2025' : 'Son güncelleme: Mayıs 2025', cs),
+        _updated(isEn ? 'Last updated: December 2026' : 'Son güncelleme: Aralık 2026', cs),
         _h1(isEn ? 'Privacy Policy' : 'Gizlilik Politikası', cs),
         _p(
           isEn
@@ -83,6 +87,9 @@ class _PrivacyContent extends StatelessWidget {
         _bullet(isEn
             ? 'Device data: anonymous usage analytics via Firebase Analytics'
             : 'Cihaz verisi: Firebase Analytics aracılığıyla anonim kullanım analitikleri', cs),
+        _bullet(isEn
+            ? 'Advertising data (free version only): advertising ID, IP address, approximate location, device and app information, and ad interactions, collected by Google AdMob'
+            : 'Reklam verisi (yalnızca ücretsiz sürüm): Google AdMob tarafından toplanan reklam kimliği, IP adresi, yaklaşık konum, cihaz ve uygulama bilgileri ile reklam etkileşimleri', cs),
 
         _h2(isEn ? '2. How We Use Your Data' : '2. Verilerinizi Nasıl Kullanıyoruz', cs),
         _bullet(isEn
@@ -98,10 +105,36 @@ class _PrivacyContent extends StatelessWidget {
             ? 'To send you appointment reminders and relevant notifications'
             : 'Randevu hatırlatmaları ve ilgili bildirimler göndermek için', cs),
         _bullet(isEn
-            ? 'We do NOT sell your data to third parties'
-            : 'Verilerinizi üçüncü taraflara SATMIYORUZ', cs),
+            ? 'We do not sell your personal data. Your health data is never shared with advertisers.'
+            : 'Kişisel verilerinizi satmıyoruz. Sağlık verileriniz asla reklamverenlerle paylaşılmaz.', cs),
 
-        _h2(isEn ? '3. Third-Party Services' : '3. Üçüncü Taraf Hizmetler', cs),
+        _h2(isEn ? '3. Advertising' : '3. Reklamlar', cs),
+        _bullet(isEn
+            ? 'The free version of Ayzit shows ads from Google AdMob: banners, full-screen ads, and optional short videos that unlock content for 24 hours. Ayzit Pro subscribers see no ads.'
+            : 'Ayzit\'in ücretsiz sürümü Google AdMob reklamları gösterir: banner reklamlar, tam ekran reklamlar ve içeriği 24 saatliğine açan isteğe bağlı kısa videolar. Ayzit Pro abonelerine reklam gösterilmez.', cs),
+        _bullet(isEn
+            ? 'AdMob may collect your device\'s advertising ID, IP address, approximate location, device and app information, and how you interact with ads. Google uses this to show, measure and personalize ads and to prevent fraud.'
+            : 'AdMob; cihazınızın reklam kimliğini, IP adresinizi, yaklaşık konumunuzu, cihaz ve uygulama bilgilerinizi ve reklamlarla etkileşiminizi toplayabilir. Google bu bilgileri reklamları göstermek, ölçmek, kişiselleştirmek ve sahtekârlığı önlemek için kullanır.', cs),
+        _bullet(isEn
+            ? 'We never share your health, cycle, pregnancy, mood or community data with AdMob or any advertiser. Ads are never based on your health information.'
+            : 'Sağlık, döngü, hamilelik, ruh hali ve topluluk verilerinizi AdMob veya herhangi bir reklamverenle asla paylaşmayız. Reklamlar hiçbir zaman sağlık bilgilerinize dayanmaz.', cs),
+        _bullet(isEn
+            ? 'EEA, UK and Switzerland: you are asked for consent the first time you open the app. You can change your choice anytime in $adChoices.'
+            : 'AEA, Birleşik Krallık ve İsviçre: Uygulamayı ilk açtığınızda izniniz istenir. Tercihinizi istediğiniz zaman $adChoices bölümünden değiştirebilirsiniz.', cs),
+        _bullet(isEn
+            ? 'US states with privacy laws: you can opt out of the "sale" or "sharing" of your data for personalized ads in $adChoices.'
+            : 'Gizlilik yasası olan ABD eyaletleri: Verilerinizin kişiselleştirilmiş reklamlar için "satılmasını" veya "paylaşılmasını" $adChoices bölümünden reddedebilirsiniz.', cs),
+        _bullet(isEn
+            ? 'This option appears in Settings only in regions where these laws apply.'
+            : 'Bu seçenek Ayarlar\'da yalnızca bu yasaların geçerli olduğu bölgelerde görünür.', cs),
+        _bullet(isEn
+            ? 'You can also reset or delete your advertising ID in your Android settings.'
+            : 'Reklam kimliğinizi Android ayarlarınızdan sıfırlayabilir veya silebilirsiniz.', cs),
+        _bullet(isEn
+            ? 'How Google uses data: https://policies.google.com/technologies/partner-sites'
+            : 'Google\'ın verileri nasıl kullandığı: https://policies.google.com/technologies/partner-sites', cs),
+
+        _h2(isEn ? '4. Third-Party Services' : '4. Üçüncü Taraf Hizmetler', cs),
         _p(
           isEn
               ? 'Ayzit uses the following third-party services, each governed by their own privacy policies:'
@@ -110,8 +143,14 @@ class _PrivacyContent extends StatelessWidget {
         ),
         _bullet('Firebase (Google) — Authentication, Firestore, Analytics, Crashlytics', cs),
         _bullet('Google Sign-In — OAuth authentication', cs),
+        _bullet(isEn
+            ? 'Google AdMob — ads in the free version'
+            : 'Google AdMob — ücretsiz sürümdeki reklamlar', cs),
+        _bullet(isEn
+            ? 'Google Play Billing and RevenueCat — Ayzit Pro subscriptions (we never see your card details)'
+            : 'Google Play Faturalandırma ve RevenueCat — Ayzit Pro abonelikleri (kart bilgilerinizi asla görmeyiz)', cs),
 
-        _h2(isEn ? '4. Data Security' : '4. Veri Güvenliği', cs),
+        _h2(isEn ? '5. Data Security' : '5. Veri Güvenliği', cs),
         _p(
           isEn
               ? 'Your data is stored on Google Firebase servers with industry-standard security. Access is protected by authentication and Firestore security rules. Health data is never shared with other users unless you explicitly post it.'
@@ -119,12 +158,12 @@ class _PrivacyContent extends StatelessWidget {
           cs,
         ),
 
-        _h2(isEn ? '5. Your Rights' : '5. Haklarınız', cs),
+        _h2(isEn ? '6. Your Rights' : '6. Haklarınız', cs),
         _bullet(isEn ? 'Access your data at any time through the app' : 'Uygulama üzerinden verilerinize istediğiniz zaman erişin', cs),
         _bullet(isEn ? 'Delete your account and all associated data via Settings → Edit Profile → Delete Account' : 'Ayarlar → Profili Düzenle → Hesabı Sil yoluyla hesabınızı ve tüm ilişkili verileri silin', cs),
         _bullet(isEn ? 'Export or correct your data by contacting us' : 'Bizimle iletişime geçerek verilerinizi dışa aktarın veya düzeltin', cs),
 
-        _h2(isEn ? '6. Children\'s Privacy' : '6. Çocukların Gizliliği', cs),
+        _h2(isEn ? '7. Children\'s Privacy' : '7. Çocukların Gizliliği', cs),
         _p(
           isEn
               ? 'Ayzit is not intended for children under 13 years of age. We do not knowingly collect personal information from children under 13.'
@@ -132,7 +171,7 @@ class _PrivacyContent extends StatelessWidget {
           cs,
         ),
 
-        _h2(isEn ? '7. Contact Us' : '7. İletişim', cs),
+        _h2(isEn ? '8. Contact Us' : '8. İletişim', cs),
         _p(
           isEn
               ? 'If you have questions about this Privacy Policy or your data, please contact us at:\n\nayzit.support@gmail.com'

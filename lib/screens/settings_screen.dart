@@ -733,26 +733,31 @@ class _LegalSection extends StatelessWidget {
           ),
         ),
         // Shown only where the law requires a way to change ad consent.
-        FutureBuilder<bool>(
-          future: AdService.instance.privacyOptionsRequired(),
-          builder: (context, snapshot) {
-            if (snapshot.data != true) return const SizedBox.shrink();
-            return Column(
-              children: [
-                const Divider(indent: 16, endIndent: 16, height: 1),
-                ListTile(
-                  leading: const Icon(Icons.ads_click_outlined, size: 22),
-                  title: Text(
-                    isEn ? 'Ad Privacy Choices' : 'Reklam Gizlilik Tercihleri',
-                    style: const TextStyle(
-                        fontSize: 14, fontWeight: FontWeight.w600),
+        // Re-checked once consent setup finishes, so the row also appears
+        // when Settings was opened before the consent status was known.
+        ValueListenableBuilder<bool>(
+          valueListenable: AdService.instance.finished,
+          builder: (context, _, _) => FutureBuilder<bool>(
+            future: AdService.instance.privacyOptionsRequired(),
+            builder: (context, snapshot) {
+              if (snapshot.data != true) return const SizedBox.shrink();
+              return Column(
+                children: [
+                  const Divider(indent: 16, endIndent: 16, height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.ads_click_outlined, size: 22),
+                    title: Text(
+                      AdService.privacyChoicesLabel(isEn: isEn),
+                      style: const TextStyle(
+                          fontSize: 14, fontWeight: FontWeight.w600),
+                    ),
+                    trailing: const Icon(Icons.chevron_right, size: 20),
+                    onTap: AdService.instance.showPrivacyOptions,
                   ),
-                  trailing: const Icon(Icons.chevron_right, size: 20),
-                  onTap: AdService.instance.showPrivacyOptions,
-                ),
-              ],
-            );
-          },
+                ],
+              );
+            },
+          ),
         ),
       ],
     );
